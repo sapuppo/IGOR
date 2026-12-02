@@ -103,7 +103,10 @@ def enrich(research, *, request_fn=None):
     if parsed.scheme != 'https' and not (parsed.scheme == 'http' and parsed.hostname in ('localhost','127.0.0.1','::1')):
         raise ValueError('remote model endpoint requires HTTPS')
     messages = [dict(role='system',content=SYSTEM),dict(role='user',content=canonical(research).decode())]
-    body = dict(model=model, messages=messages, response_format={'type':'json_object'}, max_completion_tokens=4000)
+    token_parameter=os.getenv('IGOR_LLM_TOKEN_PARAMETER','max_completion_tokens')
+    if token_parameter not in ('max_tokens','max_completion_tokens'):
+        raise ValueError('unsupported token limit parameter')
+    body = dict(model=model, messages=messages, response_format={'type':'json_object'}, **{token_parameter:4000})
     if request_fn is not None:
         response = request_fn(body)
     else:

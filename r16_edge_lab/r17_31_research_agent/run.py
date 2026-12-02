@@ -10,6 +10,7 @@ from research import build_research
 from brain import enrich, apply_session_review
 from risk import evaluate, initial_state
 from review import review
+from settings import load_settings
 
 
 def atomic_json(path, value):
@@ -107,6 +108,10 @@ def main():
     parser.add_argument('--kill-switch',type=Path,default=Path(__file__).parent/'KILL_SWITCH')
     parser.add_argument('--labels',type=Path,help='optional JSON array of independently sourced matured labels')
     args=parser.parse_args()
+    try:
+        load_settings()
+    except (OSError,ValueError,TypeError):
+        parser.error('invalid local model settings; repair settings.local.json before starting')
     if args.cycles<0 or (args.cycles!=1 and args.interval<60):
         parser.error('cycles must be >=0 and repeated cycles need interval>=60 seconds')
     if args.snapshot and args.cycles!=1:
